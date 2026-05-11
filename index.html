@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Daniëls Afbetalingsschema</title>
+
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Aflossing" />
+  <meta name="theme-color" content="#111111" />
+  <meta name="mobile-web-app-capable" content="yes" />
+
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Dani%C3%ABls+Afbetalingsschema%22%2C%22short_name%22%3A%22Aflossing%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23111111%22%2C%22theme_color%22%3A%22%23111111%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg+xmlns%3D%2527http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%2527+viewBox%3D%25270+0+192+192%2527%253E%253Crect+width%3D%2527192%2527+height%3D%2527192%2527+fill%3D%2527%2523111111%2527%2F%253E%253Ctext+x%3D%252796%2527+y%3D%2527130%2527+font-size%3D%2527120%2527+text-anchor%3D%2527middle%2527+fill%3D%2527%2523D4A832%2527%253E%25E2%2582%25AC%253C%2Ftext%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #111111;
+      --surface:  #1C1C1C;
+      --surface2: #252525;
+      --gold:     #D4A832;
+      --gold-dim: #A07820;
+      --green:    #2ECC71;
+      --green-bg: #0D2B1A;
+      --red:      #E05252;
+      --red-dim:  #993333;
+      --red-bg:   #1E0A0A;
+      --text:     #FFFFFF;
+      --muted:    #888888;
+      --radius:   14px;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      max-width: 430px;
+      margin: 0 auto;
+      padding: 0 0 40px;
+      overflow-x: hidden;
+    }
+
+    /* ── HEADER ── */
+    .header {
+      background: var(--surface);
+      padding: 48px 20px 24px;
+      border-bottom: 1px solid #2A2A2A;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .header-title {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--gold);
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .header-name {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      display: inline-block;
+      cursor: default;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* ── STATS ── */
+    .stats { display: flex; gap: 10px; margin-bottom: 18px; }
+
+    .stat-box {
+      flex: 1;
+      background: var(--surface2);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin-bottom: 3px;
+    }
+
+    .stat-value          { font-size: 15px; font-weight: 700; }
+    .stat-value.gold     { color: var(--gold);  }
+    .stat-value.green    { color: var(--green); }
+
+    /* ── VOORTGANG ── */
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .progress-label span:last-child { color: var(--gold); font-weight: 600; }
+
+    .progress-track { height: 10px; background: var(--surface2); border-radius: 999px; overflow: hidden; }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold-dim), var(--gold));
+      border-radius: 999px;
+      transition: width .4s ease;
+    }
+
+    /* ── CONTENT ── */
+    .content { padding: 20px 16px 0; }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      margin-bottom: 12px;
+    }
+
+    /* ── TERMIJN KAART ── */
+    .termijn {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 10px;
+      border: 1.5px solid transparent;
+      transition: border-color .2s, background .2s;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .termijn.betaald  { border-color: #1A3D28;       background: var(--green-bg); }
+    .termijn.verlopen { border-color: var(--red-dim); background: var(--red-bg);  }
+    .termijn.huidig   { border-color: var(--gold);    background: #1E1A0F;        }
+    .termijn.toekomst { opacity: .5; }
+
+    .termijn-num {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: var(--surface2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 700;
+      flex-shrink: 0; color: var(--muted);
+    }
+
+    .termijn.betaald  .termijn-num { background: var(--green); color: #111; }
+    .termijn.verlopen .termijn-num { background: var(--red);   color: #fff; }
+    .termijn.huidig   .termijn-num { background: var(--gold);  color: #111; }
+
+    .termijn-info { flex: 1; min-width: 0; }
+
+    .status-badge {
+      font-size: 10px; font-weight: 700;
+      letter-spacing: .08em; text-transform: uppercase;
+      border-radius: 4px; padding: 2px 6px;
+      display: inline-block; margin-bottom: 3px;
+    }
+
+    .badge-huidig   { color: var(--gold); background: #2A2000; }
+    .badge-verlopen { color: var(--red);  background: #3D0A0A; }
+
+    .termijn-datum { font-size: 15px; font-weight: 600; margin-bottom: 2px; }
+    .termijn.betaald  .termijn-datum { color: var(--green); }
+    .termijn.verlopen .termijn-datum { color: var(--red); text-decoration: line-through; text-decoration-color: var(--red-dim); }
+    .termijn.huidig   .termijn-datum { color: var(--gold); }
+
+    .termijn-saldo { font-size: 12px; color: var(--muted); }
+
+    .termijn-right {
+      display: flex; flex-direction: column;
+      align-items: flex-end; gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .bedrag-row { display: flex; align-items: center; gap: 6px; }
+
+    .termijn-bedrag          { font-size: 16px; font-weight: 700; }
+    .termijn.betaald  .termijn-bedrag { color: var(--green); }
+    .termijn.verlopen .termijn-bedrag { color: var(--red);   }
+    .termijn.huidig   .termijn-bedrag { color: var(--gold);  }
+
+    .btn-edit {
+      background: none; border: none;
+      color: var(--muted); font-size: 14px;
+      cursor: pointer; padding: 2px 4px;
+      border-radius: 4px;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    .btn-edit:active { color: var(--gold); }
+
+    /* Knoppen per termijn */
+    .btn-row { display: flex; gap: 6px; }
+
+    .btn-betaal, .btn-betaald {
+      border: none; border-radius: 8px;
+      padding: 9px 13px;
+      font-family: 'Inter', sans-serif;
+      font-size: 13px; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      transition: opacity .15s, transform .1s;
+    }
+
+    .btn-betaal:active, .btn-betaald:active { transform: scale(.95); opacity: .8; }
+
+    .btn-betaal          { background: var(--gold);   color: #111; }
+    .btn-betaal.urgent   { background: var(--red);    color: #fff; }
+    .btn-betaal.disabled { background: var(--surface2); color: var(--muted); cursor: default; }
+
+    .btn-betaald.open    { background: var(--surface2); color: var(--muted); border: 1px solid #333; }
+    .btn-betaald.urgent  { background: var(--surface2); color: var(--muted); border: 1px solid #993333; }
+    .btn-betaald.done    { background: #1A3D28; color: var(--green); border: 1px solid #2ECC7155; }
+
+    /* ── VOLTOOIING ── */
+    .klaar-banner {
+      background: linear-gradient(135deg, #0D2B1A, #152E1E);
+      border: 1px solid #2ECC7155;
+      border-radius: var(--radius);
+      padding: 20px; text-align: center; margin-bottom: 16px;
+    }
+    .klaar-banner .emoji { font-size: 40px; margin-bottom: 8px; }
+    .klaar-banner h2 { color: var(--green); font-size: 20px; margin-bottom: 6px; }
+    .klaar-banner p  { color: var(--muted); font-size: 14px; }
+
+    /* ── MODALS (gedeeld) ── */
+    .modal-overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,.85);
+      z-index: 100;
+      align-items: center; justify-content: center;
+      padding: 24px;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    /* Sheet-stijl (van onderaf) */
+    .modal-overlay.sheet {
+      align-items: flex-end;
+      padding: 0;
+    }
+
+    .modal-card {
+      background: #1E1E1E;
+      border: 1px solid #2E2E2E;
+      border-radius: 22px;
+      padding: 28px;
+      width: 100%;
+      max-width: 360px;
+    }
+
+    .modal-overlay.sheet .modal-card {
+      border-radius: 22px 22px 0 0;
+      max-width: 430px;
+      padding: 8px 0 32px;
+    }
+
+    .modal-handle {
+      width: 36px; height: 4px;
+      background: #444; border-radius: 2px;
+      margin: 10px auto 20px;
+    }
+
+    .modal-head { padding: 0 22px 16px; border-bottom: 1px solid #2A2A2A; margin-bottom: 16px; }
+    .modal-title { font-size: 18px; font-weight: 700; margin-bottom: 3px; }
+    .modal-sub   { font-size: 13px; color: var(--muted); }
+    .modal-body  { padding: 0 22px; }
+
+    /* ── PIN-MODAL ── */
+    .pin-dots {
+      display: flex; justify-content: center; gap: 16px;
+      margin: 8px 0 32px;
+    }
+
+    .pin-dot {
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      border: 2px solid #444;
+      background: transparent;
+      transition: background .15s, border-color .15s;
+    }
+
+    .pin-dot.filled { background: var(--gold); border-color: var(--gold); }
+    .pin-dot.error  { background: var(--red);  border-color: var(--red);  }
+
+    .pin-title {
+      font-size: 20px; font-weight: 700;
+      text-align: center; margin-bottom: 6px;
+    }
+
+    .pin-sub {
+      font-size: 14px; color: var(--muted);
+      text-align: center; margin-bottom: 28px;
+      min-height: 20px;
+    }
+
+    /* PIN numpad */
+    .numpad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      max-width: 280px;
+      margin: 0 auto;
+    }
+
+    .numpad-btn {
+      background: var(--surface2);
+      border: none; border-radius: 50%;
+      width: 72px; height: 72px;
+      font-family: 'Inter', sans-serif;
+      font-size: 22px; font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      margin: 0 auto;
+      display: flex; align-items: center; justify-content: center;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      transition: background .12s, transform .1s;
+    }
+
+    .numpad-btn:active    { background: #333; transform: scale(.92); }
+    .numpad-btn.del       { background: none; color: var(--muted); font-size: 20px; }
+    .numpad-btn.del:active{ background: none; }
+    .numpad-btn.empty     { background: none; pointer-events: none; }
+
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      20%      { transform: translateX(-8px); }
+      40%      { transform: translateX(8px); }
+      60%      { transform: translateX(-6px); }
+      80%      { transform: translateX(6px); }
+    }
+
+    .shake { animation: shake .35s ease; }
+
+    /* ── BEHEER-MODAL ── */
+    .beheer-section { margin-bottom: 22px; }
+    .beheer-label {
+      font-size: 12px; font-weight: 600;
+      color: var(--muted); text-transform: uppercase;
+      letter-spacing: .07em; margin-bottom: 8px;
+    }
+
+    .beheer-input {
+      width: 100%;
+      background: var(--surface2);
+      border: 1.5px solid #333;
+      border-radius: 10px;
+      padding: 13px 14px;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px; color: var(--text);
+      outline: none;
+    }
+
+    .beheer-input:focus { border-color: var(--gold); }
+
+    .beheer-hint {
+      font-size: 12px; color: var(--muted);
+      margin-top: 6px; line-height: 1.5;
+    }
+
+    .beheer-divider {
+      border: none; border-top: 1px solid #2A2A2A;
+      margin: 22px 0;
+    }
+
+    .btn-full {
+      display: block; width: 100%;
+      padding: 15px;
+      border: none; border-radius: 11px;
+      font-family: 'Inter', sans-serif;
+      font-size: 15px; font-weight: 600;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      transition: opacity .15s;
+      margin-bottom: 10px;
+    }
+
+    .btn-full:active  { opacity: .8; }
+    .btn-full.primary { background: var(--gold);     color: #111; }
+    .btn-full.muted   { background: var(--surface2); color: var(--muted); }
+    .btn-full.danger  { background: #3D0A0A;         color: var(--red); }
+
+    /* ── EDIT BEDRAG MODAL ── */
+    .edit-input {
+      width: 100%;
+      background: var(--surface2);
+      border: 1.5px solid #333; border-radius: 10px;
+      padding: 14px 16px; margin-bottom: 16px;
+      font-family: 'Inter', sans-serif;
+      font-size: 24px; font-weight: 700;
+      color: var(--text); outline: none;
+      -webkit-appearance: none;
+    }
+
+    .edit-input:focus { border-color: var(--gold); }
+    .edit-btns { display: flex; gap: 10px; }
+    .edit-btns button {
+      flex: 1; padding: 14px; border: none; border-radius: 10px;
+      font-family: 'Inter', sans-serif; font-size: 15px; font-weight: 600; cursor: pointer;
+    }
+    #edit-annuleer { background: var(--surface2); color: var(--muted); }
+    #edit-opslaan  { background: var(--gold);     color: #111; }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed; bottom: 36px;
+      left: 50%; transform: translateX(-50%) translateY(80px);
+      background: #222; border: 1px solid #333;
+      border-radius: 999px; padding: 10px 20px;
+      font-size: 14px; font-weight: 600;
+      color: var(--green);
+      transition: transform .25s ease, opacity .25s;
+      opacity: 0; pointer-events: none;
+      z-index: 300; white-space: nowrap;
+    }
+
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      padding: 24px 16px 8px;
+      font-size: 12px; color: #3A3A3A;
+    }
+
+    .footer-beheer {
+      font-size: 11px; color: #2A2A2A;
+      margin-top: 8px; cursor: default;
+      user-select: none; -webkit-user-select: none;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header class="header">
+  <div class="header-title">Afbetalingsschema</div>
+  <div class="header-name" id="header-name">Daniël</div>
+
+  <div class="stats">
+    <div class="stat-box">
+      <div class="stat-label">Totale schuld</div>
+      <div class="stat-value gold">€3.625,43</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Al betaald</div>
+      <div class="stat-value green" id="stat-betaald">€0,00</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Nog open</div>
+      <div class="stat-value" id="stat-open">€3.625,43</div>
+    </div>
+  </div>
+
+  <div class="progress-label">
+    <span>Voortgang</span>
+    <span id="pct-label">0%</span>
+  </div>
+  <div class="progress-track">
+    <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+  </div>
+</header>
+
+<!-- ── LIJST ── -->
+<main class="content">
+  <div id="klaar-banner" class="klaar-banner" style="display:none">
+    <div class="emoji">🎉</div>
+    <h2>Schuld volledig afgelost!</h2>
+    <p>Goed gedaan, Daniël. Helemaal klaar in december 2027.</p>
+  </div>
+
+  <div class="section-title">Alle termijnen</div>
+  <div id="lijst"></div>
+</main>
+
+<footer class="footer">
+  19 termijnen · juni 2026 – december 2027
+  <div class="footer-beheer" id="footer-beheer">⚙</div>
+</footer>
+
+<!-- ── MODAL: PIN ── -->
+<div class="modal-overlay" id="modal-pin">
+  <div class="modal-card" style="max-width:320px; padding: 36px 28px 28px;">
+    <div class="pin-title">Beheer</div>
+    <div class="pin-sub" id="pin-sub">Voer de pincode in</div>
+    <div class="pin-dots">
+      <div class="pin-dot" id="dot-0"></div>
+      <div class="pin-dot" id="dot-1"></div>
+      <div class="pin-dot" id="dot-2"></div>
+      <div class="pin-dot" id="dot-3"></div>
+    </div>
+    <div class="numpad" id="numpad">
+      <button class="numpad-btn" data-digit="1">1</button>
+      <button class="numpad-btn" data-digit="2">2</button>
+      <button class="numpad-btn" data-digit="3">3</button>
+      <button class="numpad-btn" data-digit="4">4</button>
+      <button class="numpad-btn" data-digit="5">5</button>
+      <button class="numpad-btn" data-digit="6">6</button>
+      <button class="numpad-btn" data-digit="7">7</button>
+      <button class="numpad-btn" data-digit="8">8</button>
+      <button class="numpad-btn" data-digit="9">9</button>
+      <button class="numpad-btn empty"></button>
+      <button class="numpad-btn" data-digit="0">0</button>
+      <button class="numpad-btn del" id="pin-del">⌫</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── MODAL: BEHEER ── -->
+<div class="modal-overlay sheet" id="modal-beheer">
+  <div class="modal-card">
+    <div class="modal-handle"></div>
+    <div class="modal-head">
+      <div class="modal-title">Beheer</div>
+      <div class="modal-sub">Alleen voor A.B. Striethouldt</div>
+    </div>
+    <div class="modal-body">
+
+      <div class="beheer-section">
+        <div class="beheer-label">Rabobank betaalverzoek-link</div>
+        <input class="beheer-input" type="url" id="beheer-link"
+               placeholder="https://betaalverzoek.rabobank.nl/…"
+               inputmode="url" autocomplete="off" autocorrect="off" spellcheck="false" />
+        <div class="beheer-hint">
+          Maak elke maand een nieuw betaalverzoek aan in de Rabo-app →<br>
+          "Betaalverzoek" → kopieer de link → plak hem hier.
+        </div>
+      </div>
+
+      <button class="btn-full primary" id="beheer-opslaan">Link opslaan</button>
+
+      <hr class="beheer-divider" />
+
+      <div class="beheer-section">
+        <div class="beheer-label">Pincode wijzigen</div>
+        <input class="beheer-input" type="password" id="pin-nieuw"
+               placeholder="Nieuwe pincode (4 cijfers)"
+               maxlength="4" inputmode="numeric" pattern="[0-9]*"
+               style="margin-bottom:10px" />
+        <input class="beheer-input" type="password" id="pin-bevestig"
+               placeholder="Pincode herhalen"
+               maxlength="4" inputmode="numeric" pattern="[0-9]*" />
+        <div class="beheer-hint" id="pin-change-hint" style="min-height:18px"></div>
+      </div>
+
+      <button class="btn-full danger" id="beheer-pin-opslaan">Pincode opslaan</button>
+
+      <hr class="beheer-divider" />
+
+      <button class="btn-full muted" id="beheer-sluit">Sluiten</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── MODAL: BEDRAG BEWERKEN ── -->
+<div class="modal-overlay sheet" id="modal-edit">
+  <div class="modal-card">
+    <div class="modal-handle"></div>
+    <div class="modal-head">
+      <div class="modal-title">Bedrag aanpassen</div>
+      <div class="modal-sub" id="edit-sub">Termijn X</div>
+    </div>
+    <div class="modal-body">
+      <div class="beheer-label">Bedrag (€)</div>
+      <input class="edit-input" type="number" id="edit-input"
+             step="0.01" min="0" inputmode="decimal" />
+      <div class="edit-btns">
+        <button id="edit-annuleer">Annuleer</button>
+        <button id="edit-opslaan">Opslaan</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── TOAST ── -->
+<div class="toast" id="toast"></div>
+
+<script>
+  // ── STORAGE-SLEUTELS ──────────────────────────────────────────────────────
+  const KEY_STATE   = 'daniel_aflossing_v1';
+  const KEY_AMOUNTS = 'daniel_bedragen_v1';
+  const KEY_LINK    = 'daniel_betaallink_v1';
+  const KEY_PIN     = 'daniel_pin_v1';
+
+  const DEFAULT_LINK = 'https://betaalverzoek.rabobank.nl/betaalverzoek/?id=5nJ78ui8QOiy87onuPEe4g';
+  const DEFAULT_PIN  = '1234';
+
+  // ── CONSTANTEN ────────────────────────────────────────────────────────────
+  const TOTAAL  = 3625.43;
+  const MAANDEN = ['januari','februari','maart','april','mei','juni',
+                   'juli','augustus','september','oktober','november','december'];
+
+  const termijnen = (() => {
+    const list = []; let jaar = 2026, maand = 5;
+    for (let i = 0; i < 19; i++) {
+      list.push({ nr: i + 1, jaar, maand, standaard: i < 18 ? 200 : 25.43 });
+      if (++maand > 11) { maand = 0; jaar++; }
+    }
+    return list;
+  })();
+
+  // ── OPSLAG ────────────────────────────────────────────────────────────────
+  function load(key, fallback) {
+    try { const v = localStorage.getItem(key); return v !== null ? JSON.parse(v) : fallback; }
+    catch { return fallback; }
+  }
+
+  function save(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
+
+  let state   = load(KEY_STATE,   {});
+  let amounts = load(KEY_AMOUNTS, {});
+
+  function getBedrag(nr) {
+    return amounts[nr] !== undefined ? amounts[nr] : termijnen[nr - 1].standaard;
+  }
+
+  function getLink()  { return load(KEY_LINK, DEFAULT_LINK); }
+  function getPin()   { return load(KEY_PIN,  DEFAULT_PIN);  }
+
+  // ── HELPERS ───────────────────────────────────────────────────────────────
+  function fmt(n) {
+    return '€' + n.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  }
+
+  function calcSaldi() {
+    let saldo = TOTAAL; const saldi = {};
+    for (const t of termijnen) {
+      saldo = Math.max(0, Math.round((saldo - getBedrag(t.nr)) * 100) / 100);
+      saldi[t.nr] = saldo;
+    }
+    return saldi;
+  }
+
+  function maandenTeLaat(t) {
+    const now = new Date();
+    return (now.getFullYear() - t.jaar) * 12 + (now.getMonth() - t.maand);
+  }
+
+  function classify(t) {
+    if (state[t.nr]) return 'betaald';
+    const m = maandenTeLaat(t);
+    if (m > 0) return 'verlopen';
+    if (m === 0) return 'huidig';
+    return 'toekomst';
+  }
+
+  function eersteOpen() {
+    for (const t of termijnen) {
+      const c = classify(t);
+      if (c === 'huidig' || c === 'toekomst') return t.nr;
+    }
+    return null;
+  }
+
+  // ── TOAST ─────────────────────────────────────────────────────────────────
+  let toastTimer;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  // ── RENDER ────────────────────────────────────────────────────────────────
+  function render() {
+    const saldi = calcSaldi();
+    const betaaldBedrag = termijnen.filter(t => state[t.nr]).reduce((s, t) => s + getBedrag(t.nr), 0);
+    const openBedrag    = Math.max(0, Math.round((TOTAAL - betaaldBedrag) * 100) / 100);
+    const pct           = Math.min(100, (betaaldBedrag / TOTAAL) * 100);
+    const allesKlaar    = termijnen.every(t => state[t.nr]);
+    const volgende      = eersteOpen();
+    const linkActief    = !!getLink();
+
+    document.getElementById('stat-betaald').textContent   = fmt(betaaldBedrag);
+    document.getElementById('stat-open').textContent      = fmt(openBedrag);
+    document.getElementById('progress-fill').style.width  = pct.toFixed(1) + '%';
+    document.getElementById('pct-label').textContent      = pct.toFixed(1).replace('.', ',') + '%';
+    document.getElementById('klaar-banner').style.display = allesKlaar ? 'block' : 'none';
+
+    const lijst = document.getElementById('lijst');
+    lijst.innerHTML = '';
+
+    termijnen.forEach(t => {
+      const cls     = classify(t);
+      const mTL     = cls === 'verlopen' ? maandenTeLaat(t) : 0;
+      const isFirst = !state[t.nr] && t.nr === volgende;
+      const bedrag  = getBedrag(t.nr);
+      const saldoNa = saldi[t.nr];
+      const datumStr = MAANDEN[t.maand] + ' ' + t.jaar;
+
+      let badgeHTML = '';
+      if (cls === 'verlopen') {
+        const txt = mTL === 1 ? '1 maand te laat' : mTL + ' maanden te laat';
+        badgeHTML = `<div class="status-badge badge-verlopen">⚠ ${txt}</div>`;
+      } else if (isFirst && cls === 'huidig') {
+        badgeHTML = `<div class="status-badge badge-huidig">Deze maand</div>`;
+      } else if (isFirst) {
+        badgeHTML = `<div class="status-badge badge-huidig">Eerstvolgende</div>`;
+      }
+
+      const saldoTxt = cls === 'betaald'
+        ? 'Saldo na betaling: ' + fmt(saldoNa)
+        : 'Openstaand saldo: '  + fmt(saldoNa + bedrag);
+
+      const numInner = cls === 'betaald' ? '✓' : cls === 'verlopen' ? '!' : t.nr;
+
+      const editBtn = cls !== 'betaald'
+        ? `<button class="btn-edit" data-edit="${t.nr}">✏</button>` : '';
+
+      // Betaal-knop: alleen voor open termijnen, link moet aanwezig zijn
+      let betaalBtn = '';
+      if (cls !== 'betaald') {
+        const btnClass = cls === 'verlopen' ? 'urgent' : linkActief ? '' : 'disabled';
+        const label    = cls === 'verlopen' ? 'Betaal nu!' : 'Betaal nu';
+        betaalBtn = `<button class="btn-betaal ${btnClass}" data-betaal="${t.nr}">${label}</button>`;
+      }
+
+      const betaaldClass = cls === 'betaald' ? 'done' : cls === 'verlopen' ? 'urgent' : 'open';
+
+      const el = document.createElement('div');
+      el.className = 'termijn ' + cls;
+      el.innerHTML = `
+        <div class="termijn-num">${numInner}</div>
+        <div class="termijn-info">
+          ${badgeHTML}
+          <div class="termijn-datum">${datumStr}</div>
+          <div class="termijn-saldo">${saldoTxt}</div>
+        </div>
+        <div class="termijn-right">
+          <div class="bedrag-row">
+            <span class="termijn-bedrag">${fmt(bedrag)}</span>
+            ${editBtn}
+          </div>
+          <div class="btn-row">
+            ${betaalBtn}
+            <button class="btn-betaald ${betaaldClass}" data-nr="${t.nr}">
+              ${cls === 'betaald' ? '✓ Betaald' : 'Betaald'}
+            </button>
+          </div>
+        </div>
+      `;
+      lijst.appendChild(el);
+    });
+
+    if (!render._scrolled && volgende) {
+      render._scrolled = true;
+      setTimeout(() => {
+        const cur = lijst.querySelector('.termijn.huidig, .termijn.verlopen');
+        if (cur) cur.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 150);
+    }
+  }
+
+  // ── EVENT: Betaal-knop ────────────────────────────────────────────────────
+  document.getElementById('lijst').addEventListener('click', e => {
+    const btn = e.target.closest('[data-betaal]');
+    if (!btn || btn.classList.contains('disabled')) return;
+    const link = getLink();
+    if (link) {
+      window.open(link, '_blank', 'noopener');
+    } else {
+      showToast('Geen betaallink ingesteld — zie beheer');
+    }
+  });
+
+  // ── EVENT: Betaald-knop ───────────────────────────────────────────────────
+  document.getElementById('lijst').addEventListener('click', e => {
+    const btn = e.target.closest('.btn-betaald');
+    if (!btn) return;
+    const nr = parseInt(btn.dataset.nr, 10);
+    if (state[nr]) {
+      if (confirm('Markering "Betaald" verwijderen voor termijn ' + nr + '?')) {
+        delete state[nr]; save(KEY_STATE, state); render();
+      }
+    } else {
+      state[nr] = true; save(KEY_STATE, state); render();
+    }
+  });
+
+  // ── EVENT: Bedrag bewerken ────────────────────────────────────────────────
+  let editingNr = null;
+
+  document.getElementById('lijst').addEventListener('click', e => {
+    const btn = e.target.closest('[data-edit]');
+    if (!btn) return;
+    editingNr = parseInt(btn.dataset.edit, 10);
+    const t = termijnen[editingNr - 1];
+    document.getElementById('edit-sub').textContent =
+      'Termijn ' + editingNr + ' · ' + MAANDEN[t.maand] + ' ' + t.jaar;
+    document.getElementById('edit-input').value = getBedrag(editingNr).toFixed(2);
+    document.getElementById('modal-edit').classList.add('open');
+    setTimeout(() => document.getElementById('edit-input').select(), 60);
+  });
+
+  document.getElementById('edit-annuleer').addEventListener('click', closeEdit);
+  document.getElementById('modal-edit').addEventListener('click', e => {
+    if (e.target === document.getElementById('modal-edit')) closeEdit();
+  });
+
+  document.getElementById('edit-opslaan').addEventListener('click', () => {
+    if (editingNr === null) return;
+    const val = parseFloat(document.getElementById('edit-input').value);
+    if (isNaN(val) || val < 0) { document.getElementById('edit-input').focus(); return; }
+    const std = termijnen[editingNr - 1].standaard;
+    if (Math.abs(val - std) < 0.005) delete amounts[editingNr];
+    else amounts[editingNr] = Math.round(val * 100) / 100;
+    save(KEY_AMOUNTS, amounts);
+    closeEdit(); render();
+    showToast('✓ Bedrag opgeslagen');
+  });
+
+  document.getElementById('edit-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter')  document.getElementById('edit-opslaan').click();
+    if (e.key === 'Escape') closeEdit();
+  });
+
+  function closeEdit() {
+    document.getElementById('modal-edit').classList.remove('open');
+    editingNr = null;
+  }
+
+  // ── PIN-MODAL ─────────────────────────────────────────────────────────────
+  let pinBuffer = '';
+  let pinMode = 'verify'; // 'verify'
+
+  function openPinModal() {
+    pinBuffer = '';
+    pinMode = 'verify';
+    updatePinDots();
+    document.getElementById('pin-sub').textContent = 'Voer de pincode in';
+    document.getElementById('pin-sub').style.color = '';
+    document.getElementById('modal-pin').classList.add('open');
+  }
+
+  function closePinModal() {
+    document.getElementById('modal-pin').classList.remove('open');
+    pinBuffer = '';
+  }
+
+  function updatePinDots() {
+    for (let i = 0; i < 4; i++) {
+      const dot = document.getElementById('dot-' + i);
+      dot.classList.toggle('filled', i < pinBuffer.length);
+      dot.classList.remove('error');
+    }
+  }
+
+  function pinError() {
+    for (let i = 0; i < 4; i++) document.getElementById('dot-' + i).classList.add('error');
+    document.getElementById('pin-sub').textContent = 'Verkeerde pincode';
+    document.getElementById('pin-sub').style.color = 'var(--red)';
+    const card = document.querySelector('#modal-pin .modal-card');
+    card.classList.remove('shake');
+    void card.offsetWidth;
+    card.classList.add('shake');
+    setTimeout(() => { pinBuffer = ''; updatePinDots(); }, 600);
+  }
+
+  document.getElementById('numpad').addEventListener('click', e => {
+    const btn = e.target.closest('.numpad-btn');
+    if (!btn || btn.classList.contains('empty')) return;
+    if (btn.id === 'pin-del') {
+      pinBuffer = pinBuffer.slice(0, -1);
+      updatePinDots();
+      return;
+    }
+    const digit = btn.dataset.digit;
+    if (digit === undefined || pinBuffer.length >= 4) return;
+    pinBuffer += digit;
+    updatePinDots();
+
+    if (pinBuffer.length === 4) {
+      setTimeout(() => {
+        if (pinBuffer === getPin()) {
+          closePinModal();
+          openBeheer();
+        } else {
+          pinError();
+        }
+      }, 120);
+    }
+  });
+
+  // ── BEHEER-MODAL ──────────────────────────────────────────────────────────
+  function openBeheer() {
+    document.getElementById('beheer-link').value = getLink();
+    document.getElementById('pin-nieuw').value = '';
+    document.getElementById('pin-bevestig').value = '';
+    document.getElementById('pin-change-hint').textContent = '';
+    document.getElementById('modal-beheer').classList.add('open');
+  }
+
+  function closeBeheer() {
+    document.getElementById('modal-beheer').classList.remove('open');
+  }
+
+  document.getElementById('beheer-opslaan').addEventListener('click', () => {
+    const link = document.getElementById('beheer-link').value.trim();
+    if (!link.startsWith('http')) {
+      showToast('Voer een geldige link in'); return;
+    }
+    save(KEY_LINK, link);
+    showToast('✓ Betaallink opgeslagen');
+    render();
+  });
+
+  document.getElementById('beheer-pin-opslaan').addEventListener('click', () => {
+    const nieuw    = document.getElementById('pin-nieuw').value.trim();
+    const bevestig = document.getElementById('pin-bevestig').value.trim();
+    const hint     = document.getElementById('pin-change-hint');
+
+    if (!/^\d{4}$/.test(nieuw)) {
+      hint.textContent = 'Pincode moet precies 4 cijfers zijn.';
+      hint.style.color = 'var(--red)'; return;
+    }
+    if (nieuw !== bevestig) {
+      hint.textContent = 'Pincodes komen niet overeen.';
+      hint.style.color = 'var(--red)'; return;
+    }
+    save(KEY_PIN, nieuw);
+    hint.textContent = 'Pincode opgeslagen!';
+    hint.style.color = 'var(--green)';
+    document.getElementById('pin-nieuw').value = '';
+    document.getElementById('pin-bevestig').value = '';
+    showToast('✓ Pincode gewijzigd');
+  });
+
+  document.getElementById('beheer-sluit').addEventListener('click', closeBeheer);
+  document.getElementById('modal-beheer').addEventListener('click', e => {
+    if (e.target === document.getElementById('modal-beheer')) closeBeheer();
+  });
+
+  // ── VERBORGEN TOEGANG: 5× op ⚙ tikken ────────────────────────────────────
+  let tapCount = 0, tapTimer;
+
+  document.getElementById('footer-beheer').addEventListener('click', () => {
+    tapCount++;
+    clearTimeout(tapTimer);
+    if (tapCount >= 5) { tapCount = 0; openPinModal(); }
+    else tapTimer = setTimeout(() => { tapCount = 0; }, 1500);
+  });
+
+  // ── INIT ──────────────────────────────────────────────────────────────────
+  render();
+  setInterval(render, 3600_000);
+
+  // ── SERVICE WORKER ────────────────────────────────────────────────────────
+  if ('serviceWorker' in navigator) {
+    const sw = `
+      self.addEventListener('install',  () => self.skipWaiting());
+      self.addEventListener('activate', e  => e.waitUntil(clients.claim()));
+      self.addEventListener('fetch',    e  =>
+        e.respondWith(caches.match(e.request).then(r => r || fetch(e.request)))
+      );
+    `;
+    navigator.serviceWorker.register(
+      URL.createObjectURL(new Blob([sw], { type: 'application/javascript' }))
+    ).catch(() => {});
+  }
+</script>
+</body>
+</html>
